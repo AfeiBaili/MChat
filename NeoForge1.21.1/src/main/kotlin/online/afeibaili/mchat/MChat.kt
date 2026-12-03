@@ -1,11 +1,12 @@
 package online.afeibaili.mchat
 
+import cn.afeibaili.mchat.MChatClient
 import cn.afeibaili.mchat.config.ClientConfig
 import cn.afeibaili.mchat.config.ConfigLoader
-import cn.afeibaili.mchat.message.MessageCallback
-import cn.afeibaili.mchat.message.MessageType
-import cn.afeibaili.mchat.socket.Client
-import net.minecraft.network.chat.*
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.HoverEvent
+import net.minecraft.network.chat.Style
+import net.minecraft.network.chat.TextColor
 import net.minecraft.server.MinecraftServer
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.fml.common.Mod
@@ -20,7 +21,7 @@ object MChat {
     const val ID = "mchat"
     val logger: Logger = LogManager.getLogger(ID)
     var server: MinecraftServer? = null
-    var client: Client? = null
+    var client: MChatClient = MChatClient(ClientHandler())
     var config: ClientConfig? = null
     var style: Style = Style.EMPTY.withColor(TextColor.parseColor("#AAAAAA").result().get())
     val hoverStyle: Style = Style.EMPTY
@@ -33,53 +34,22 @@ object MChat {
         NeoForge.EVENT_BUS.register(Command())
     }
 
-    fun startMchat() {
-        client?.close()
+    fun restartMchat(): Boolean {
         config = ConfigLoader.loadClient()
-        if (config == null) {
-            logger.error("无法加载配置文件，请检查是否完整")
-            return
-        }
-        client = Client(
-            config!!, MessageCallback(
-                mapOf(
-                    MessageType.Identifiers.Text to { sendTextToPlayer(it) },
-                    MessageType.Identifiers.Image to { sendImageToPlayer(it) })
-            ),
-            config!!.channel
-        )
-        client?.connect()
-        logger.info("客户端已就绪")
+        if (config == null) return false
+        client.restart(config!!)
+        return true
     }
 
     @SubscribeEvent
     fun onServerStarting(event: ServerStartingEvent) {
         server = event.server
-        startMchat()
+        config = ConfigLoader.loadClient()
+        client.start(config!!)
     }
 
     @SubscribeEvent
     fun onServerStopping(event: ServerStoppingEvent) {
-        client?.close()
-    }
-
-    private fun sendTextToPlayer(message: MessageType) {
-        server?.playerList?.players?.forEach { player ->
-            player.sendSystemMessage(Component.literal("${message.source}: ${message.content}").setStyle(style))
-        }
-    }
-
-    private fun sendImageToPlayer(message: MessageType) {
-        server?.playerList?.players?.forEach { player ->
-            player.sendSystemMessage(
-                Component.literal("${message.source}: ").setStyle(style).append(
-                    Component.literal("[图片]").withStyle(
-                        hoverStyle.withClickEvent(
-                            ClickEvent(ClickEvent.Action.OPEN_URL, message.content)
-                        )
-                    )
-                )
-            )
-        }
+        client.stop()
     }
 }

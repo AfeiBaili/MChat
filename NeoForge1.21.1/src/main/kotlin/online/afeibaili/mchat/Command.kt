@@ -27,8 +27,14 @@ class Command {
                 .then(
                     Commands.literal("reload")
                         .executes {
-                            MChat.startMchat()
-                            1
+                            val restartMchat: Boolean = MChat.restartMchat()
+                            return@executes if (restartMchat) {
+                                it.source.sendSuccess({ Component.literal("重启成功") }, true)
+                                0
+                            } else {
+                                it.source.sendFailure(Component.literal("无法加载配置文件，请检查配置文件"))
+                                1
+                            }
                         }
                 )
                 .then(

@@ -1,6 +1,6 @@
 package online.afeibaili.mchat
 
-import cn.afeibaili.mchat.message.MessageType
+import cn.afeibaili.mchat.network.message.MessageType
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.neoforge.event.ServerChatEvent
 import net.neoforged.neoforge.event.entity.player.PlayerEvent
@@ -17,40 +17,22 @@ import online.afeibaili.mchat.MChat.config
 class MessageListener {
     @SubscribeEvent
     fun onMessage(event: ServerChatEvent) {
-        runCatching {
-            MChat.client?.send(
-                MessageType.Text(
-                    "[${config!!.name}] ${event.username}",
-                    event.message.string,
-                    config!!.channel
-                )
-            )
-        }
+        val message: MessageType.Text =
+            MessageType.Text("[${config!!.name}] ${event.username}", event.message.string, config!!.channel)
+        MChat.client.sendMessage(message)
     }
 
     @SubscribeEvent
     fun onPlayerLoginIn(event: PlayerEvent.PlayerLoggedInEvent) {
-        runCatching {
-            MChat.client?.send(
-                MessageType.Text(
-                    "${event.entity.name.string}",
-                    "加入了${config!!.name}",
-                    config!!.channel
-                )
-            )
-        }
+        val message: MessageType.Text =
+            MessageType.Text("${event.entity.name.string}", "加入了${config!!.name}", config!!.channel)
+        MChat.client.sendMessage(message)
     }
 
     @SubscribeEvent
     fun onPlayerLoginOut(event: PlayerEvent.PlayerLoggedOutEvent) {
-        runCatching {
-            MChat.client?.send(
-                MessageType.Text(
-                    "${event.entity.name.string}",
-                    "退出了${config!!.name}",
-                    config!!.channel
-                )
-            )
-        }
+        val message: MessageType.Text =
+            MessageType.Text("${event.entity.name.string}", "退出了${config!!.name}", config!!.channel)
+        MChat.client.sendMessage(message)
     }
 }
