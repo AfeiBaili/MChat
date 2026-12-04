@@ -1,6 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import java.net.URI
 
 plugins {
     kotlin("jvm") version "2.5.0"
@@ -44,7 +43,7 @@ repositories {
     // for more information about repositories.
     maven {
         name = "MChatLibrary"
-        url = URI("https://maven.pkg.github.com/afeibaili/mchatlibrary")
+        url = uri("https://maven.pkg.github.com/afeibaili/mchatlibrary")
         credentials {
             username = System.getenv("GITHUB_ACCOUNT")
             password = System.getenv("GITHUB_TOKEN")
@@ -60,7 +59,9 @@ dependencies {
     modImplementation("net.fabricmc:fabric-language-kotlin:${project.property("kotlin_loader_version")}")
 
     modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
-    implementation("cn.afeibaili.mchat:core:${project.property("mod_version")}")
+    implementation("cn.afeibaili.mchat:core:${project.property("mod_version")}") {
+        exclude(group = "io.netty")
+    }
 }
 
 tasks.processResources {
@@ -70,10 +71,12 @@ tasks.processResources {
     filteringCharset = "UTF-8"
 
     filesMatching("fabric.mod.json") {
-        expand("version" to project.version,
+        expand(
+            "version" to project.version,
             "minecraft_version" to project.property("minecraft_version")!!,
             "loader_version" to project.property("loader_version")!!,
-            "kotlin_loader_version" to project.property("kotlin_loader_version")!!)
+            "kotlin_loader_version" to project.property("kotlin_loader_version")!!
+        )
     }
 }
 
@@ -91,9 +94,18 @@ tasks.withType<KotlinCompile>().configureEach {
 }
 
 tasks.jar {
+    val projectName = project.name
+    inputs.property("projectName", projectName)
+
     from("LICENSE") {
-        rename { "${it}_${project.base.archivesName.get()}" }
+        rename { "${it}_$projectName" }
     }
+
+    archiveFileName.set("mchat-fabric-26.2-$version.jar")
+    from({
+        val mchatFile: File? = configurations.runtimeClasspath.get().find { file -> file.name == "core-${version}.jar" }
+        mchatFile?.let { zipTree(it) }
+    })
 }
 
 // configure the maven publication

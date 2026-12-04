@@ -26,7 +26,12 @@ object MessageListener {
             MChat.client.sendMessage(message)
         }
         ServerMessageEvents.CHAT_MESSAGE.register { pcm, sp, chat ->
-
+            val message: MessageType.Text = MessageType.Text(
+                "[${config!!.name}] ${sp.name.string}",
+                pcm.signedContent(),
+                config!!.channel
+            )
+            MChat.client.sendMessage(message)
         }
     }
 }
