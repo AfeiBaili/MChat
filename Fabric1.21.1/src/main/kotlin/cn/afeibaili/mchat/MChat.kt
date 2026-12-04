@@ -39,7 +39,6 @@ object MChat : ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register {
             server = it
             config = ConfigLoader.loadClient()
-            System.out.println(config.toString())
             client.start(config!!)
         }
         ServerLifecycleEvents.SERVER_STOPPING.register {
