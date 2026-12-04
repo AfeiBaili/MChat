@@ -22,12 +22,12 @@ import online.afeibaili.mchat.MChat.style
 class ClientHandler : ClientCallback() {
     override fun connect(context: ClientBootstrap) {
         val config: ClientConfig = MChat.config!!
-        MChat.client.sendMessage(MessageType.Text(config.name, "已加入服务器", config.channel))
+        MChat.client.sendMessage(MessageType.Text(config.name, "已连接MChat服务器", config.channel))
     }
 
     override fun disconnect(context: ClientBootstrap) {
         val config: ClientConfig = MChat.config!!
-        MChat.client.sendMessage(MessageType.Text(config.name, "已断开服务器", config.channel))
+        MChat.client.sendMessage(MessageType.Text(config.name, "已断开MChat服务器", config.channel))
     }
 
     override fun receiveMessage(message: MessageType) {

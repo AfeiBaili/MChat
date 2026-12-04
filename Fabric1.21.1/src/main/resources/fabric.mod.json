@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "mchat",
+  "version": "${version}",
+
+  "name": "MChat",
+  "description": "",
+  "authors": ["Afeibaili"],
+  "contact": {},
+
+  "license": "All-Rights-Reserved",
+  "icon": "assets/fabric1_21_1/icon.png",
+
+  "environment": "server",
+  "entrypoints": {
+    "main": ["cn.afeibaili.mchat.MChat"]
+  },
+
+
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-language-kotlin": ">=${kotlin_loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
